@@ -1,0 +1,4 @@
+variant,prof_macro_f1,med_acc,prof_recall_critical,prof_precision_critical
+all inputs,0.694,0.807,0.515,0.47
+without side-effect count,0.606,0.723,0.42,0.352
+without side-effect count and habit-forming,0.599,0.708,0.412,0.345

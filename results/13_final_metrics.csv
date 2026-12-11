@@ -1,0 +1,14 @@
+measure,before (uncalibrated),balanced mode,screening mode
+accuracy,0.779,0.785,0.638
+macro-F1,0.694,0.68,0.565
+Mild precision,0.831,0.81,0.856
+Mild recall,0.847,0.877,0.767
+Mild F1,0.838,0.842,0.809
+Moderate precision,0.773,0.777,0.83
+Moderate recall,0.739,0.742,0.444
+Moderate F1,0.755,0.758,0.576
+Critical precision,0.47,0.559,0.19
+Critical recall,0.515,0.365,0.845
+Critical F1,0.489,0.438,0.309
+Critical PR-AUC,0.445,0.447,0.447
+Critical ROC-AUC,0.878,0.879,0.879

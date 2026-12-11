@@ -1,0 +1,4 @@
+ingredients,share of drugs,share of all Critical,recall,precision
+never seen in training,0.278,0.516,0.863,0.205
+seen in a Critical drug,0.241,0.281,0.944,0.249
+"seen, never Critical",0.481,0.203,0.65,0.105

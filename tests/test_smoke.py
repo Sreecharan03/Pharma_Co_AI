@@ -22,18 +22,29 @@ AUGMENTIN = ("augmentin 625 duo tablet", "treatment of bacterial infections", 3,
 class ModelTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.model = fm.load(ROOT / "models" / "adr_severity_v2.joblib")
+        cls.model = fm.load(ROOT / "models" / "adr_severity_v3.joblib")
 
     def test_known_examples(self):
-        self.assertEqual(self.model.score(*WARFARIN)["standard"], "CRITICAL")
-        self.assertEqual(self.model.score(*AUGMENTIN)["standard"], "MILD")
+        for mode in ("screening", "balanced"):
+            self.assertEqual(self.model.score(*WARFARIN)[mode], "CRITICAL")
+            self.assertEqual(self.model.score(*AUGMENTIN)[mode], "MILD")
+
+    def test_screening_flags_at_the_threshold(self):
+        result = self.model.score(*WARFARIN)
+        self.assertGreater(result["probabilities"]["CRITICAL"], result["threshold"])
+        self.assertLess(result["threshold"], 0.5)
+
+    def test_explanation_of_prediction(self):
+        why = self.model.explain(*WARFARIN)
+        self.assertTrue(0 < len(why) <= 6)
+        self.assertTrue(why.notna().all())
 
     def test_probabilities_sum_to_one(self):
         self.assertAlmostEqual(sum(self.model.score(*WARFARIN)["probabilities"].values()), 1.0, places=2)
 
     def test_works_without_ingredients(self):
         result = self.model.score(*WARFARIN[:-1], None)
-        self.assertIn(result["standard"], ("MILD", "MODERATE", "CRITICAL"))
+        self.assertIn(result["screening"], ("MILD", "MODERATE", "CRITICAL"))
 
 
 class RetrievalTest(unittest.TestCase):

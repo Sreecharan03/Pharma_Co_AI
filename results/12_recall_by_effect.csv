@@ -1,0 +1,10 @@
+effect,share of Critical drugs,recall
+bleeding,0.427,0.942
+heart rhythm / heart,0.184,0.755
+liver,0.154,0.846
+seizure,0.112,0.883
+kidney,0.094,0.597
+allergy / skin,0.045,0.722
+blood cells,0.026,0.952
+breathing,0.022,0.611
+clot / stroke,0.011,1.0

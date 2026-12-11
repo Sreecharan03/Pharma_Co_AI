@@ -1,4 +1,4 @@
-"""ADR severity prediction app (v2): frozen model + similar-case retrieval + grounded explanation."""
+"""ADR severity prediction app: calibrated model + similar-case retrieval + grounded explanation."""
 import os
 import sys
 from pathlib import Path
@@ -14,15 +14,20 @@ import final_model as fm         # noqa: E402
 import retrieval as R            # noqa: E402
 
 COLORS = {"MILD": "#2e9e6b", "MODERATE": "#d98a1b", "CRITICAL": "#cf3b3b"}
-MODES = {"Standard (flag Critical at 50% probability)": "standard",
-         "High sensitivity (flag Critical at 30% probability)": "high_sensitivity"}
+MODES = {"Screening: catch most Critical drugs": "screening",
+         "Balanced: fewer false alarms": "balanced"}
+# Measured on drugs not seen in training (results/07_nested_folds.csv)
+MODE_FACTS = {"screening": "In testing, this mode caught about 84% of Critical drugs, but only about 1 in 5 of its "
+                           "Critical flags was correct. Treat a flag as a request for review.",
+              "balanced": "In testing, about 56% of this mode's Critical flags were correct, but it missed about 2 in 3 "
+                          "Critical drugs. Do not use it to rule out danger."}
 
 st.set_page_config(page_title="ADR Severity", page_icon=None, layout="wide")
 
 
 @st.cache_resource(show_spinner="Loading model")
 def load_model():
-    return fm.load(ROOT / "models" / "adr_severity_v2.joblib")
+    return fm.load(ROOT / "models" / "adr_severity_v3.joblib")
 
 
 @st.cache_resource(show_spinner="Loading similar-case index")
@@ -62,8 +67,8 @@ def autofill():
 # ---------------------------------------------------------------- sidebar
 with st.sidebar:
     st.header("Settings")
-    mode_label = st.radio("Critical decision rule", list(MODES), index=0,
-                          help="High sensitivity catches more Critical medicines but raises more false alarms.")
+    mode_label = st.radio("Decision mode", list(MODES), index=0)
+    st.caption(MODE_FACTS[MODES[mode_label]])
     want_text = st.checkbox("Write an explanation", value=True)
     typed_key = st.text_input("Groq API key", type="password", placeholder="Optional if GROQ_API is set",
                               help="Used only to write the explanation. It is not stored.")
@@ -105,8 +110,9 @@ if submitted:
         st.error("Enter a drug name and its uses.")
         st.stop()
     composition = s["composition"].strip() or None
-    result = model.score(s["name"].strip().lower(), s["uses"].strip(), int(s["se_count"]), bool(s["habit"]),
-                         s["therapeutic"], s["chemical"].strip() or "Unknown", s["action"].strip() or "Unknown", composition)
+    inputs = (s["name"].strip().lower(), s["uses"].strip(), int(s["se_count"]), bool(s["habit"]),
+              s["therapeutic"], s["chemical"].strip() or "Unknown", s["action"].strip() or "Unknown", composition)
+    result = model.score(*inputs)
     mode = MODES[mode_label]
     severity = result[mode]
     probs = result["probabilities"]
@@ -116,6 +122,9 @@ if submitted:
         f"<span style='font-size:1.8rem;font-weight:700;color:{COLORS[severity]}'>{severity}</span>"
         f"<span style='margin-left:18px;opacity:.75'>probability of Critical {probs['CRITICAL']:.0%}</span></div>",
         unsafe_allow_html=True)
+    if mode == "screening" and severity == "CRITICAL" and probs["CRITICAL"] < 0.5:
+        st.caption(f"Flagged for review: screening mode flags a drug once the probability of Critical reaches "
+                   f"{result['threshold']:.0%}, because missing a dangerous drug costs more than a false alarm.")
     if not composition:
         st.warning("No ingredients were given, so the model used only uses, class and dosage form. "
                    "Adding ingredients usually makes the prediction more reliable.")
@@ -128,6 +137,15 @@ if submitted:
                                text=[f"{v:.0%}" for v in probs.values()], textposition="outside"))
         fig.update_layout(xaxis=dict(range=[0, 1], tickformat=".0%"), height=220, margin=dict(l=10, r=40, t=10, b=10))
         st.plotly_chart(fig, width="stretch")
+
+    st.subheader("What influenced the Critical estimate")
+    why = model.explain(*inputs)[::-1]
+    fig = go.Figure(go.Bar(x=why.values, y=why.index, orientation="h",
+                           marker_color=[COLORS["CRITICAL"] if v > 0 else COLORS["MILD"] for v in why.values]))
+    fig.update_layout(height=260, margin=dict(l=10, r=20, t=10, b=40),
+                      xaxis_title="pushes away from Critical  |  pushes towards Critical")
+    st.plotly_chart(fig, width="stretch")
+    st.caption("What the model relied on for this drug. It does not show what causes side effects.")
 
     query = R.document(s["uses"].strip(), s["therapeutic"], composition, s["symptoms"].strip() or None)
     exclude = recorded["profile_id"] if recorded else None

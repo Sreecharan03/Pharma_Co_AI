@@ -1,0 +1,9 @@
+method,queries,n,same severity,shares an ingredient,side-effect overlap (Jaccard),any of 3 is Critical
+retrieval,all,3788,0.61,0.564,0.215,0.117
+retrieval,CRITICAL,267,0.323,0.376,0.151,0.551
+retrieval,MILD,1944,0.811,0.597,0.23,0.068
+retrieval,MODERATE,1577,0.411,0.554,0.208,0.104
+random,all,3788,0.444,0.005,0.077,0.203
+random,CRITICAL,267,0.071,0.001,0.057,0.187
+random,MILD,1944,0.508,0.006,0.074,0.199
+random,MODERATE,1577,0.427,0.005,0.085,0.211

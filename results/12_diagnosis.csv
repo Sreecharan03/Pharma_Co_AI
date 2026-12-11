@@ -1,0 +1,6 @@
+measure,value
+"PR-AUC, current model",0.447
+"PR-AUC, ingredient history alone",0.222
+same-ingredient vote: Critical recall,0.643
+same-ingredient vote: Critical precision,0.638
+false alarms that are labelled Moderate,0.658
