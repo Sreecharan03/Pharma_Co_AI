@@ -1,0 +1,11 @@
+# Runtime for the app (app/app.py) and the saved model
+pandas==2.1.4
+numpy==1.26.4
+scipy==1.11.4
+scikit-learn==1.8.0
+lightgbm==4.7.0
+joblib==1.5.3
+sentence-transformers==5.5.1
+streamlit==1.58.0
+plotly==6.8.0
+groq==1.4.0

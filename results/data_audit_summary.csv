@@ -1,0 +1,15 @@
+fact,value
+Medicines (labelled dataset),248218
+Distinct profiles,3788
+Distinct side-effect texts,3099
+Distinct uses texts,1075
+Medicines with a chemical class of Unknown,44.5%
+Our medicines found in A-Z (have ingredients),98.8%
+Distinct Indian ingredients (A-Z),1710
+Ingredients with exact openFDA name match,856
+... with adverse-reaction or boxed-warning text,764
+Ingredients with exact SIDER name match,714
+... in both SIDER and openFDA (text),490
+Unique products in Indian medicine data,7466
+... that are also in our medicines,6772
+openFDA labels with adverse reactions / boxed warning,"91,864 / 33,150"

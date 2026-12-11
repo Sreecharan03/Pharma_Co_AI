@@ -1,0 +1,7 @@
+# Notebooks and experiments (includes the runtime requirements)
+-r requirements.txt
+xgboost==3.3.0
+catboost==1.2.10
+matplotlib==3.8.2
+jupyter
+nbformat

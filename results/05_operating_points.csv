@@ -1,0 +1,10 @@
+decision rule,Critical recall,Critical precision,profiles flagged,macro-F1,recall MILD,recall MODERATE
+default (most likely class),0.519,0.444,8.2%,0.687,0.841,0.731
+P(Critical) >= 0.50,0.486,0.494,6.9%,0.692,0.846,0.74
+P(Critical) >= 0.40,0.562,0.435,9.1%,0.689,0.841,0.718
+P(Critical) >= 0.30,0.619,0.355,12.3%,0.669,0.831,0.681
+P(Critical) >= 0.25,0.658,0.318,14.6%,0.658,0.823,0.657
+P(Critical) >= 0.20,0.699,0.277,17.8%,0.639,0.812,0.618
+P(Critical) >= 0.15,0.764,0.244,22.1%,0.619,0.792,0.574
+P(Critical) >= 0.10,0.824,0.201,28.9%,0.579,0.756,0.494
+P(Critical) >= 0.05,0.902,0.154,41.3%,0.511,0.668,0.377
