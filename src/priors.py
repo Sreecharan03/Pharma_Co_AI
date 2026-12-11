@@ -68,6 +68,34 @@ def sider_priors() -> pd.DataFrame:
     return s
 
 
+def sider_freq_priors() -> pd.DataFrame:
+    """How often each ingredient causes serious effects *commonly* (SIDER frequency file, placebo rows removed).
+
+    The dataset lists a medicine's common side effects, so these ask the same question as the labels. "Common" means a
+    reported lower-bound frequency of at least 1% (SIDER's own bound for the words "common" and "frequent").
+    """
+    freq = pd.read_csv(EXT / "sider_meddra_freq.tsv.gz", sep="\t", header=None,
+                       names=["stitch_flat", "stitch_stereo", "umls_label", "placebo", "description", "low", "high",
+                              "term_type", "umls_meddra", "side_effect"])
+    freq = freq[(freq["term_type"] == "PT") & freq["placebo"].isna()]
+    names = pd.read_csv(EXT / "sider_drug_names.tsv", sep="\t", header=None, names=["stitch_flat", "drug"])
+    freq = freq.merge(names, on="stitch_flat")
+    freq["ingredient"] = freq["drug"].map(I.canonical)
+    pairs = freq.groupby(["ingredient", "side_effect"], as_index=False)["low"].max()
+    pairs["cls"] = pairs["side_effect"].map(L.classify_item)
+    crit, common = pairs["cls"] == "critical", pairs["low"] >= 0.01
+    pairs = pairs.assign(
+        common=common, common_crit=common & crit, common_mod=common & (pairs["cls"] == "moderate"),
+        crit_over5=crit & (pairs["low"] >= 0.05), crit_freq=pairs["low"].where(crit, 0.0))
+    out = pairs.groupby("ingredient").agg(
+        sf_n_common=("common", "sum"), sf_common_crit=("common_crit", "sum"), sf_common_mod=("common_mod", "sum"),
+        sf_crit_over5=("crit_over5", "sum"), sf_crit_maxfreq=("crit_freq", "max"))
+    n = out["sf_n_common"].replace(0, np.nan)
+    out["sf_common_crit_share"] = out["sf_common_crit"] / n
+    out["sf_common_mod_share"] = out["sf_common_mod"] / n
+    return out.astype(float)
+
+
 def llm_priors() -> pd.DataFrame:
     """Priors from a language model's list of adverse effects per ingredient (scripts/generate_ingredient_effects.py).
 

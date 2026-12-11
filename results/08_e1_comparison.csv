@@ -1,0 +1,7 @@
+,baseline,experiment,change,sd of change,folds better (of 15)
+PR-AUC,0.447,0.447,-0.0,0.036,8
+precision at recall 0.80,0.228,0.232,0.004,0.051,9
+nested: Critical recall,0.845,0.862,0.017,0.042,10
+nested: Critical precision,0.19,0.18,-0.01,0.014,5
+nested: flagged,0.318,0.341,0.024,0.035,4
+macro-F1 (most likely class),0.691,0.685,-0.007,0.019,5
